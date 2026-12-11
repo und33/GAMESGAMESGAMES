@@ -28,7 +28,6 @@
       padding: 28px 36px;
     }
 
-    /* Top Steam-style Shelf Header */
     .shelf-header {
       display: flex;
       align-items: center;
@@ -70,7 +69,6 @@
       box-shadow: 0 0 8px rgba(102, 192, 244, 0.3);
     }
 
-    /* 2:3 Poster Grid */
     .game-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
@@ -102,7 +100,6 @@
       border-color: rgba(102, 192, 244, 0.6);
     }
 
-    /* Subtle Steam Gloss Sheen on Hover */
     .game-card::after {
       content: "";
       position: absolute;
@@ -118,17 +115,18 @@
       opacity: 1;
     }
 
-    /* Standard 2:3 Vertical Cover */
     .cover-img {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    /* Horizontal Header Fallback Wrapper (Blurred Backdrop + Sharp Centered Banner) */
     .header-fallback-wrap {
-      position: relative;
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       display: flex;
@@ -160,8 +158,7 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
 
-    /* Default Text Placeholder Art (2:3) */
-  .placeholder-art {
+    .placeholder-art {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -193,7 +190,6 @@
       word-break: break-word;
     }
 
-    /* Bottom Imposed Title Overlay */
     .title-overlay {
       position: absolute;
       left: 0;
@@ -280,27 +276,22 @@
         candidates.push({ url: customImg, type: "vertical" });
       }
       if (appId) {
-        // 1. Standard 2:3 vertical Steam library capsule
         candidates.push({
           url: `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/library_600x900.jpg`,
           type: "vertical"
         });
-        // 2. High-DPI 2:3 vertical capsule
         candidates.push({
           url: `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/library_600x900_2x.jpg`,
           type: "vertical"
         });
-        // 3. Legacy Steam CDN vertical capsule
         candidates.push({
           url: `https://steamcdn-a.akamaihd.net/steam/apps/${appId}/library_600x900.jpg`,
           type: "vertical"
         });
-        // 4. Horizontal store header banner (fitted nicely with blurred backdrop)
         candidates.push({
           url: `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/header.jpg`,
           type: "header"
         });
-        // 5. Legacy CDN horizontal header
         candidates.push({
           url: `https://steamcdn-a.akamaihd.net/steam/apps/${appId}/header.jpg`,
           type: "header"
@@ -313,16 +304,13 @@
       const clean = line.trim();
       if (!clean || clean.startsWith("#")) return null;
 
-      // Supports:
-      // "AppID | Game Title"
-      // "AppID | Game Title | CustomImageURL"
       if (clean.includes("|")) {
         const parts = clean.split("|").map((p) => p.trim());
         const appId = parts[0];
         const title = parts[1] || `App ${appId}`;
         const customImg = parts[2] || null;
 
-        if (/^\d+$/.test(appId)) {
+        if (/^\d+\$/.test(appId)) {
           return {
             appId,
             title,
@@ -332,8 +320,7 @@
         }
       }
 
-      // Numeric App ID alone
-      if (/^\d+$/.test(clean)) {
+      if (/^\d+\$/.test(clean)) {
         return {
           appId: clean,
           title: `Steam App ${clean}`,
@@ -342,7 +329,6 @@
         };
       }
 
-      // Plain Game Title (uses placeholder + Steam Store search)
       return {
         appId: null,
         title: clean,
@@ -391,129 +377,4 @@
 
       function tryNext() {
         if (index >= game.candidates.length) {
-          card.insertBefore(createPlaceholder(game.title), card.firstChild);
-          return;
-        }
-
-        const current = game.candidates[index++];
-        const probe = new Image();
-
-        probe.onload = () => {
-          if (probe.naturalWidth < 20) {
-            tryNext();
-            return;
-          }
-          if (current.type === "header") {
-            card.insertBefore(createHeaderFallback(current.url, game.title), card.firstChild);
-          } else {
-            const img = document.createElement("img");
-            img.className = "cover-img";
-            img.src = current.url;
-            img.alt = game.title;
-            img.loading = "lazy";
-            card.insertBefore(img, card.firstChild);
-          }
-        };
-
-        probe.onerror = tryNext;
-        probe.src = current.url;
-      }
-
-      tryNext();
-    }
-
-      let index = 0;
-      const probe = new Image();
-      probe.loading = "lazy";
-
-      function tryNext() {
-        if (index >= game.candidates.length) {
-          card.insertBefore(createPlaceholder(game.title), card.firstChild);
-          return;
-        }
-
-        const current = game.candidates[index++];
-        probe.onload = () => {
-          // Guard against 1x1 tracking pixels or empty responses
-          if (probe.naturalWidth < 20) {
-            tryNext();
-            return;
-          }
-          if (current.type === "header") {
-            card.insertBefore(createHeaderFallback(current.url, game.title), card.firstChild);
-          } else {
-            const img = document.createElement("img");
-            img.className = "cover-img";
-            img.src = current.url;
-            img.alt = game.title;
-            card.insertBefore(img, card.firstChild);
-          }
-        };
-        probe.onerror = tryNext;
-        probe.src = current.url;
-      }
-
-      tryNext();
-    }
-
-    function renderGames(games) {
-      const grid = document.getElementById("gameGrid");
-      const countEl = document.getElementById("gameCount");
-      grid.innerHTML = "";
-      countEl.textContent = `(${games.length})`;
-
-      if (games.length === 0) {
-        grid.innerHTML = '<p class="status-msg">No games found.</p>';
-        return;
-      }
-
-      games.forEach((game) => {
-        const card = document.createElement("a");
-        card.className = "game-card";
-        card.href = game.url;
-        card.target = "_blank";
-        card.rel = "noopener noreferrer";
-        card.title = game.title;
-
-        // Imposed title badge at the bottom of the poster
-        const overlay = document.createElement("div");
-        overlay.className = "title-overlay";
-        const pill = document.createElement("span");
-        pill.className = "title-pill";
-        pill.textContent = game.title;
-        overlay.appendChild(pill);
-        card.appendChild(overlay);
-
-        mountArtwork(card, game);
-        grid.appendChild(card);
-      });
-    }
-
-    async function init() {
-      try {
-        const response = await fetch(`${LIST_FILE}?v=${Date.now()}`);
-        if (!response.ok) throw new Error(`Could not load ${LIST_FILE}`);
-        const text = await response.text();
-
-        allGames = text
-          .split(/\r?\n/)
-          .map(parseLine)
-          .filter(Boolean);
-
-        renderGames(allGames);
-      } catch (err) {
-        document.getElementById("gameGrid").innerHTML =
-          `<p class="status-msg">Error loading <strong>${LIST_FILE}</strong>. Make sure it is in the same folder as index.html.</p>`;
-      }
-    }
-
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-      const q = e.target.value.toLowerCase().trim();
-      const filtered = allGames.filter((g) => g.title.toLowerCase().includes(q));
-      renderGames(filtered);
-    });
-
-    init();
-  </script>
-</body>
-</html>
+          card.insertBefore(createPlaceholder(game.title), card
