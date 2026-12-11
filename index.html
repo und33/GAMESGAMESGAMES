@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Library</title>
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at top left, #242b35 0%, #171a21 60%, #101216 100%);
+      --header-text: #c6d4df;
+      --accent-blue: #66c0f4;
+      --card-bg: #1b2838;
+      --card-border: rgba(255, 255, 255, 0.08);
+      --badge-bg: rgba(23, 26, 33, 0.92);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      color: #ffffff;
+      font-family: "Motiva Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: 28px 36px;
+    }
+
+    /* Top Steam-style Shelf Header */
+    .shelf-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .shelf-title {
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+    }
+
+    .shelf-count {
+      color: var(--header-text);
+      font-weight: 400;
+      margin-left: 6px;
+    }
+
+    .search-box {
+      background: rgba(16, 18, 22, 0.75);
+      border: 1px solid rgba(102, 192, 244, 0.25);
+      border-radius: 3px;
+      color: #fff;
+      padding: 7px 12px;
+      font-size: 0.9rem;
+      width: 240px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 8px rgba(102, 192, 244, 0.3);
+    }
+
+    /* 2:3 Poster Grid */
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 24px;
+    }
+
+    .game-card {
+      position: relative;
+      display: block;
+      aspect-ratio: 2 / 3;
+      background: var(--card-bg);
+      border-radius: 3px;
+      overflow: hidden;
+      text-decoration: none;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+      border: 1px solid var(--card-border);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.22s ease,
+                  border-color 0.22s ease;
+      will-change: transform;
+    }
+
+    .game-card:hover,
+    .game-card:focus-visible {
+      transform: scale(1.06);
+      z-index: 10;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(102, 192, 244, 0.45);
+      border-color: rgba(102, 192, 244, 0.6);
+    }
+
+    /* Subtle Steam Gloss Sheen on Hover */
+    .game-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 50%);
+      opacity: 0;
+      transition: opacity 0.22s ease;
+      pointer-events: none;
+    }
+
+    .game-card:hover::after {
+      opacity: 1;
+    }
+
+    .cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Default Placeholder Art (2:3) */
+    .placeholder-art {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      background: linear-gradient(160deg, #2a475e 0%, #1b2838 55%, #121a24 100%);
+      position: relative;
+    }
+
+    .placeholder-art::before {
+      content: "STEAM";
+      position: absolute;
+      top: 14px;
+      font-size: 0.65rem;
+      letter-spacing: 2.5px;
+      color: rgba(102, 192, 244, 0.45);
+      font-weight: 700;
+    }
+
+    .placeholder-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #c6d4df;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    /* Bottom Imposed Title Overlay (inspired by Steam's bottom badge) */
+    .title-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 28px 10px 10px;
+      background: linear-gradient(to top, rgba(16, 18, 22, 0.96) 0%, rgba(16, 18, 22, 0.75) 60%, transparent 100%);
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .title-pill {
+      background: var(--badge-bg);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e5eef5;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 3px;
+      text-align: center;
+      line-height: 1.25;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .game-card:hover .title-pill {
+      color: #ffffff;
+      border-color: rgba(102, 192, 244, 0.5);
+    }
+
+    .status-msg {
+      color: var(--header-text);
+      font-size: 0.95rem;
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 18px 16px;
+      }
+      .game-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 14px;
+      }
+      .search-box {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="shelf-header">
+    <div class="shelf-title">
+      All Games <span class="shelf-count" id="gameCount">(0)</span>
+    </div>
+    <input
+      type="text"
+      id="searchInput"
+      class="search-box"
+      placeholder="Filter games..."
+      aria-label="Filter games"
+    />
+  </header>
+
+  <main class="game-grid" id="gameGrid">
+    <p class="status-msg">Loading games...</p>
+  </main>
+
+  <script>
+    const LIST_FILE = "games.txt";
+    let allGames = [];
+
+    function parseLine(line) {
+      const clean = line.trim();
+      if (!clean || clean.startsWith("#")) return null;
+
+      // Check for "AppID | Game Title" format
+      if (clean.includes("|")) {
+        const [rawId, ...rest] = clean.split("|");
+        const appId = rawId.trim();
+        const title = rest.join("|").trim() || `App ${appId}`;
+        if (/^\d+$/.test(appId)) {
+          return {
+            appId,
+            title,
+            url: `https://store.steampowered.com/app/${appId}/`,
+            // Primary 2:3 vertical Steam library capsule, with fallback to older CDN path
+            imgPrimary: `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appId}/library_600x900.jpg`,
+            imgFallback: `https://steamcdn-a.akamaihd.net/steam/apps/${appId}/library_600x900.jpg`
+          };
+        }
+      }
+
+      // Check if user only typed a numeric App ID
+      if (/^\d+$/.test(clean)) {
+        return {
+          appId: clean,
+          title: `Steam App ${clean}`,
+          url: `https://store.steampowered.com/app/${clean}/`,
+          imgPrimary: `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${clean}/library_600x900.jpg`,
+          imgFallback: `https://steamcdn-a.akamaihd.net/steam/apps/${clean}/library_600x900.jpg`
+        };
+      }
+
+      // Otherwise treat the whole line as a Game Name (uses placeholder + Steam Store search)
+      return {
+        appId: null,
+        title: clean,
+        url: `https://store.steampowered.com/search/?term=${encodeURIComponent(clean)}`,
+        imgPrimary: null,
+        imgFallback: null
+      };
+    }
+
+    function createPlaceholder(title) {
+      const div = document.createElement("div");
+      div.className = "placeholder-art";
+      const span = document.createElement("span");
+      span.className = "placeholder-title";
+      span.textContent = title;
+      div.appendChild(span);
+      return div;
+    }
+
+    function renderGames(games) {
+      const grid = document.getElementById("gameGrid");
+      const countEl = document.getElementById("gameCount");
+      grid.innerHTML = "";
+      countEl.textContent = `(${games.length})`;
+
+      if (games.length === 0) {
+        grid.innerHTML = '<p class="status-msg">No games found.</p>';
+        return;
+      }
+
+      games.forEach((game) => {
+        const card = document.createElement("a");
+        card.className = "game-card";
+        card.href = game.url;
+        card.target = "_blank";
+        card.rel = "noopener noreferrer";
+        card.title = game.title;
+
+        if (game.imgPrimary) {
+          const img = document.createElement("img");
+          img.className = "cover-img";
+          img.alt = game.title;
+          img.loading = "lazy";
+          img.src = game.imgPrimary;
+
+          // Try secondary Steam CDN first, then swap to clean 2:3 placeholder if missing
+          let triedFallback = false;
+          img.onerror = () => {
+            if (!triedFallback && game.imgFallback) {
+              triedFallback = true;
+              img.src = game.imgFallback;
+            } else {
+              img.replaceWith(createPlaceholder(game.title));
+            }
+          };
+
+          card.appendChild(img);
+        } else {
+          card.appendChild(createPlaceholder(game.title));
+        }
+
+        // Imposed title badge at the bottom of the poster
+        const overlay = document.createElement("div");
+        overlay.className = "title-overlay";
+        const pill = document.createElement("span");
+        pill.className = "title-pill";
+        pill.textContent = game.title;
+        overlay.appendChild(pill);
+        card.appendChild(overlay);
+
+        grid.appendChild(card);
+      });
+    }
+
+    async function init() {
+      try {
+        // Cache-busting query ensures GitHub Pages updates show up immediately when you edit games.txt
+        const response = await fetch(`${LIST_FILE}?v=${Date.now()}`);
+        if (!response.ok) throw new Error(`Could not load ${LIST_FILE}`);
+        const text = await response.text();
+
+        allGames = text
+          .split(/\r?\n/)
+          .map(parseLine)
+          .filter(Boolean);
+
+        renderGames(allGames);
+      } catch (err) {
+        document.getElementById("gameGrid").innerHTML =
+          `<p class="status-msg">Error loading <strong>${LIST_FILE}</strong>. Make sure it is in the same folder as index.html.</p>`;
+      }
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      const filtered = allGames.filter((g) => g.title.toLowerCase().includes(q));
+      renderGames(filtered);
+    });
+
+    init();
+  </script>
+</body>
+</html>

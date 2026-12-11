@@ -1,0 +1,10 @@
+# Lines starting with # are ignored.
+# Use "AppID | Game Name" for automatic cover art + direct store link,
+# OR just type "Game Name" for an automatic placeholder + Steam search link.
+
+976730 | Halo: The Master Chief Collection
+1174180 | Red Dead Redemption 2
+2072450 | Like a Dragon: Infinite Wealth
+2526780 | Dead Rising Deluxe Remaster
+1364780 | Street Fighter 6
+Example Unlisted Game
