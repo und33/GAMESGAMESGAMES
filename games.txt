@@ -2,9 +2,15 @@
 # Use "AppID | Game Name" for automatic cover art + direct store link,
 # OR just type "Game Name" for an automatic placeholder + Steam search link.
 
-976730 | Halo: The Master Chief Collection
+3251510 | Adopt Me Please
+3048230 | The Birdwatcher's Journal
+2927310 | Black Friday Janitor: Clean the Whole Mall
+1112890 | Calico
+3055510 | The Granny Detective Society
+3149690 | Is This Seat Taken?
+2996360 | Looks Fine on Paper
+239030 | Papers, Please
 1174180 | Red Dead Redemption 2
-2072450 | Like a Dragon: Infinite Wealth
-2526780 | Dead Rising Deluxe Remaster
-1364780 | Street Fighter 6
+972660 | Spiritfarer: Farewell Edition
+3164340 | Tidy Up the Christmas Shop
 Example Unlisted Game
